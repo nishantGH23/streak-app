@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { schedulerAgent } from "../../agents/schedulerAgent";
-import { run } from '@openai/agents';
+import { generateSchedule } from "../../agents/schedulerAgent";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/route"; // Adjust path to your auth config
 import { prisma } from "@/lib/prisma"; // Adjust path to your prisma client
-import "dotenv/config";
 
 export async function POST(req: Request) {
   try {
@@ -34,15 +32,11 @@ export async function POST(req: Request) {
     
     const formattedTasks = tasks
       .map(
-        (t: any) => `title: ${t.title} | Discription: ${t.description} | Difficulty: ${t.difficulty} | Priority: ${t.priority} | XP: ${t.xpReward}`
+        (t: any) => `title: ${t.title} | Description: ${t.description} | Difficulty: ${t.difficulty} | Priority: ${t.priority} | XP: ${t.xpReward}`
       )
       .join("\n");
 
-    console.log("Generating schedule with tasks:", formattedTasks);
-
-    // Generate schedule using AI agent
-    const result = await run(
-      schedulerAgent,
+    const schedule = await generateSchedule(
       `
         Tasks for today:
         ${formattedTasks}
@@ -65,7 +59,7 @@ export async function POST(req: Request) {
     // Save schedule to database
     const savedSchedule = await prisma.schedule.create({
       data: {
-        content: result.finalOutput || "",
+        content: schedule,
         date: today,
         prompt: prompt || null,
         tasksCount: tasks.length,
@@ -74,7 +68,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({
-      schedule: result.finalOutput,
+      schedule,
       scheduleId: savedSchedule.id,
       savedAt: savedSchedule.createdAt,
     });

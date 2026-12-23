@@ -1,5 +1,7 @@
 "use client";
 
+import ScheduleView from "@/components/ScheduleView";
+import { CalendarDays } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -184,6 +186,7 @@ export default function UserDashboard() {
 
       if (res.ok) {
         setGeneratedSchedule(data.schedule);
+        setShowScheduleDropdown(true);
         toast({
           title: "Schedule Ready!",
           description: "Here is your perfect plan for today.",
@@ -823,14 +826,15 @@ export default function UserDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="max-w-3xl mx-auto mt-8 bg-blue-900/20 border border-blue-700/50 rounded-2xl overflow-hidden"
+          className="max-w-3xl mx-auto mt-8 bg-slate-950/95 shadow-xl border border-sky-400/20 rounded-2xl overflow-hidden"
         >
           <button
+            aria-expanded={showScheduleDropdown}
             onClick={() => setShowScheduleDropdown(!showScheduleDropdown)}
             className="w-full p-6 flex items-center justify-between hover:bg-blue-900/30 transition-colors"
           >
-            <h2 className="text-2xl font-semibold flex items-center gap-2 text-blue-400">
-              📅 Today's Schedule
+            <h2 className="text-xl font-semibold flex items-center gap-3 text-white">
+              <CalendarDays className="size-6 text-sky-300" /> Your schedule
             </h2>
             <motion.div
               animate={{ rotate: showScheduleDropdown ? 180 : 0 }}
@@ -858,13 +862,8 @@ export default function UserDashboard() {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="px-6 pb-6"
-            >
-              <div className="prose prose-invert max-w-none">
-                <pre className="whitespace-pre-wrap text-sm text-zinc-200 bg-zinc-800/50 p-4 rounded-lg">
-                  {generatedSchedule}
-                </pre>
-              </div>
+              className="px-4 pb-6 sm:px-6">
+              <ScheduleView content={generatedSchedule} />
             </motion.div>
           )}
         </motion.div>
